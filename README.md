@@ -2,7 +2,7 @@
 
 [Русский](README.ru.md) · **English**
 
-**BagaGame Launcher** is a lightweight, fast game library organizer built in the Windows 11 Fluent style. It gathers installed games into one clean collection with posters, series and genre grouping, live search and playtime tracking — plus a full-screen **Big Picture** mode for the TV and a gamepad — instead of dozens of desktop shortcuts.
+**BagaGame Launcher** is a lightweight, fast game library organizer built in the Windows 11 Fluent style. It gathers installed games into one clean collection with posters, series and genre grouping, live search and playtime tracking - plus a full-screen **Big Picture** mode for the TV and a gamepad - instead of dozens of desktop shortcuts.
 
 The launcher is written in **C# / WPF** on **.NET Framework 4.7.2** and uses no third-party UI framework: every control is styled by hand. That .NET version ships with Windows 10 and 11, so there is no runtime to install, and the whole app is about **1 MB**.
 
@@ -10,13 +10,13 @@ The launcher is written in **C# / WPF** on **.NET Framework 4.7.2** and uses no 
 
 ## 📥 Installation
 
-1. Open the **[Releases](https://github.com/bagabeer/BagaGame-Launcher/releases)** page and download the latest archive (`v1.1.1`).
+1. Open the **[Releases](https://github.com/bagabeer/BagaGame-Launcher/releases)** page and download the latest archive (`v1.1.2`).
 2. Extract it to any writable folder (for example, `D:\BagaGame`).
 3. Run **`BagaGame.exe`**.
 
-There is no installer — the app works right after unpacking. The build is a **single portable `BagaGame.exe`**: all managed dependencies are embedded, so no DLLs need to sit next to it. If a `BagaGameData` folder already exists next to the `.exe`, the launcher uses it (portable mode). For a lone `.exe` on the Desktop or in `Program Files`, data goes to `%LOCALAPPDATA%\BagaGame` instead, so no folder appears next to the executable. Create `BagaGameData` next to the exe if you want fully portable data.
+There is no installer - the app works right after unpacking. The build is a **single portable `BagaGame.exe`**: all managed dependencies are embedded, so no DLLs need to sit next to it. If a `BagaGameData` folder already exists next to the `.exe`, the launcher uses it (portable mode). For a lone `.exe` on the Desktop or in `Program Files`, data goes to `%LOCALAPPDATA%\BagaGame` instead, so no folder appears next to the executable. Create `BagaGameData` next to the exe if you want fully portable data.
 
-> **Requirements:** Windows 10 version 1803+ or Windows 11. .NET Framework 4.7.2 is already included in the OS — nothing else needs to be installed.
+> **Requirements:** Windows 10 version 1803+ or Windows 11. .NET Framework 4.7.2 is already included in the OS - nothing else needs to be installed.
 >
 > If Windows SmartScreen warns about an unknown publisher, click **"More info" → "Run anyway"**: the executable is not code-signed.
 
@@ -24,7 +24,7 @@ There is no installer — the app works right after unpacking. The build is a **
 
 ## 📸 Screenshots
 
-| Library — dark theme | Library — light theme |
+| Library - dark theme | Library - light theme |
 |---|---|
 | <img src="docs/screenshots/main-dark.png" alt="Library, dark theme" width="100%"> | <img src="docs/screenshots/main-light.png" alt="Library, light theme" width="100%"> |
 
@@ -62,7 +62,7 @@ There is no installer — the app works right after unpacking. The build is a **
 * **Deep scanning.** Finds games in the selected folders, including non-standard layouts and nested directories, while filtering out service executables (`unins`, `vcredist`, `crashhandler` and similar).
 * **Store integration.** Imports libraries from **Steam**, **Epic Games** and **GOG Galaxy**.
 * **Covers and genres.** Downloads posters and genres from the web, caches them locally and keeps working offline.
-* **Grouping.** "All", "A–Z", "Genres" and "Series" modes: franchises (*Resident Evil*, *Dying Light*, *Silent Hill*…) are grouped automatically.
+* **Grouping.** "All", "A-Z", "Genres" and "Series" modes: franchises (*Resident Evil*, *Dying Light*, *Silent Hill*…) are grouped automatically.
 * **Playtime tracking.** Counts hours for games launched through the launcher and shows them right on the card.
 * **Tray mode.** When a game starts, the window hides to the system tray and **automatically comes back** once the game exits.
 * **Russian and English UI.** Switches in Settings without a restart and remembers the choice.
@@ -79,9 +79,9 @@ There is no installer — the app works right after unpacking. The build is a **
 ## 🗂 Application data
 
 ```text
-<folder with BagaGame.exe>\BagaGameData\library.json   — library, settings, playtime, hidden games
-<folder with BagaGame.exe>\BagaGameData\covers\        — posters, heroes\, metadata-v3.json and storeids.json
-<folder with BagaGame.exe>\BagaGameData\covers-custom\ — user-picked 600×900 posters
+<folder with BagaGame.exe>\BagaGameData\library.json   - library, settings, playtime, hidden games
+<folder with BagaGame.exe>\BagaGameData\covers\        - posters, heroes\, metadata-v3.json and storeids.json
+<folder with BagaGame.exe>\BagaGameData\covers-custom\ - user-picked 600×900 posters
 ```
 
 If the folder next to the `.exe` is not writable, or it does not exist, `%LOCALAPPDATA%\BagaGame` is used instead. The cover cache can be moved to any folder independently in Settings → **Cover cache** → **Change**.
@@ -117,31 +117,50 @@ The ready `.exe` appears in `bin\Release\net472\` and is **portable on its own**
 ### Project structure
 
 ```text
-BagaGame.csproj                     — net472, WPF + WinForms (tray only), no third-party UI packages
-App.xaml / App.xaml.cs              — startup, single instance, language, theme
-MainWindow.xaml / .xaml.cs          — window, cards, search, hotkeys, tray
-Views/BigPictureWindow.xaml / .cs   — full-screen TV mode, sections, hints, details panel
-ViewModels/MainViewModel.cs         — filtering, groups, statuses, covers
-ViewModels/BigPictureViewModel.cs   — sections, genres, favorites and details text
-Models/Game.cs                      — game model and localized labels
-Services/GameLibraryService.cs      — Steam / Epic / GOG / folder scanner, covers and genres
-Services/PlaytimeTracker.cs         — playtime accounting and game-exit event
-Services/LibraryStore.cs            — atomic library.json persistence
-Services/LibraryGrouping.cs         — "A–Z", "Genres" and "Series" groups
-Services/Localization.cs            — RU/EN and string dictionaries
-Services/Input/GamepadService.cs    — XInput polling and pad commands
-Services/Audio/UiSounds.cs          — navigation and favorite sounds
-Services/BigPictureTransition.cs    — Big Picture enter/exit animation
-Services/TrayIcon.cs                — tray icon and menu
-Services/AppPaths.cs                — portable data folder resolution
-Themes/                             — palettes, control styles, Strings.ru/en.xaml
-Controls/                           — custom Fluent controls (window, buttons, toggles)
-Compat/                             — polyfills for modern C# on net472
+BagaGame.csproj                     - net472, WPF + WinForms (tray only), no third-party UI packages
+App.xaml / App.xaml.cs              - startup, single instance, language, theme
+MainWindow.xaml / .xaml.cs          - window, cards, search, hotkeys, tray
+Views/BigPictureWindow.xaml / .cs   - full-screen TV mode, sections, hints, details panel
+ViewModels/MainViewModel.cs         - filtering, groups, statuses, covers
+ViewModels/BigPictureViewModel.cs   - sections, genres, favorites and details text
+Models/Game.cs                      - game model and localized labels
+Services/GameLibraryService.cs      - Steam / Epic / GOG / folder scanner, covers and genres
+Services/PlaytimeTracker.cs         - playtime accounting and game-exit event
+Services/LibraryStore.cs            - atomic library.json persistence
+Services/LibraryGrouping.cs         - "A-Z", "Genres" and "Series" groups
+Services/Localization.cs            - RU/EN and string dictionaries
+Services/Input/GamepadService.cs    - XInput polling and pad commands
+Services/Audio/UiSounds.cs          - navigation and favorite sounds
+Services/BigPictureTransition.cs    - Big Picture enter/exit animation
+Services/TrayIcon.cs                - tray icon and menu
+Services/AppPaths.cs                - portable data folder resolution
+Themes/                             - palettes, control styles, Strings.ru/en.xaml
+Controls/                           - custom Fluent controls (window, buttons, toggles)
+Compat/                             - polyfills for modern C# on net472
 ```
 
 ---
 
 ## 📝 Changelog
+
+### Version 1.1.2
+
+**Performance**
+* The four largest files were split into focused `partial` classes, so the code is easier to keep and review.
+* A soft memory trim hands unused pages back to the OS once the launcher passes ~400 MB; settings are saved with a short debounce and compact JSON.
+* Covers are decoded at the card's pixel size instead of the screen size.
+
+**Reliability**
+* An unexpected UI error is logged and handled instead of closing the launcher; fire-and-forget task errors are observed.
+
+**Big Picture**
+* The selected cover no longer turns blurry (the glow moved behind the artwork).
+* Holding an arrow key scrolls at the gamepad pace and no longer stutters the sound.
+* Switching genres no longer plays the move sound twice.
+
+**Scanner**
+* Games added by hand are deduplicated by install folder, so each game keeps one card.
+* Utility apps that the scanner mistook for games are skipped.
 
 ### Version 1.1.1
 
@@ -159,7 +178,7 @@ Compat/                             — polyfills for modern C# on net472
 **Plugins**
 * `plugin.log` is rotated at 5 MB and keeps one previous file.
 
-### Version 1.1.0 — plugins
+### Version 1.1.0 - plugins
 
 **Plugins**
 * External tabs: drop a plugin into `%LOCALAPPDATA%\BagaGame\Plugins` and restart the launcher.
@@ -198,9 +217,9 @@ Compat/                             — polyfills for modern C# on net472
 * Safe automatic cleanup of temporary files, archives, old versions and logs, always enabled.
 * Unified settings, compact segments and tooltips, and no extra dialog glow.
 
-### Version 0.9.0 — Big Picture
+### Version 0.9.0 - Big Picture
 
-**Big Picture — a full-screen TV mode**
+**Big Picture - a full-screen TV mode**
 * Hero artwork, large covers, sound effects and an animated entry/exit with a launch splash.
 * Gamepad (XInput) and keyboard support; a connected controller can open Big Picture automatically.
 * Controls: D-pad/stick navigate, **A** plays, **X** opens details, **Y** toggles a favorite, **B** exits; **Q/E** and **LB/RB** switch sections.
@@ -214,7 +233,7 @@ Compat/                             — polyfills for modern C# on net472
 **Sections, genres and favorites**
 * Sections **All games**, **By alphabet**, **Genres** and **Favorites**; switch with Q/E, LB/RB or the pills.
 * Big Picture sections are independent of the library, and the mode always starts on All games. The library keeps its own Series grouping.
-* Every section switch starts from the first game in the natural order — the list is not reordered around the previously selected game.
+* Every section switch starts from the first game in the natural order - the list is not reordered around the previously selected game.
 * Genre bar with game counts, arrows and filtering; the active genre is highlighted and the switch has its own sound.
 * Genres of new games are loaded automatically in both Big Picture and the library.
 * Favorites: press **Y** to star or unstar the selected game, with separate add/remove sounds and a fading toast. The Favorites section has its own empty state.
@@ -237,7 +256,7 @@ Compat/                             — polyfills for modern C# on net472
 * The default window size fits two full rows of cards.
 * The launch splash no longer casts an outer shadow; its border and logo glow remain.
 
-### Version 0.8.0 — cover update
+### Version 0.8.0 - cover update
 
 **Cover picker**
 * Right-click a card → **Change cover**.
@@ -250,7 +269,7 @@ Compat/                             — polyfills for modern C# on net472
 
 **SteamGridDB**
 * New section in Settings: enable it, paste an API key and use the **Get a key** button.
-* Only the matched game is shown — no covers from other games.
+* Only the matched game is shown - no covers from other games.
 * A green **RU · VPN required** note warns that SteamGridDB may need a VPN in Russia.
 
 **Library and cards**
@@ -286,10 +305,10 @@ Compat/                             — polyfills for modern C# on net472
 * Cropping no longer cuts the frame and always keeps 2:3.
 
 **Fixes (issue #1 and Pikabu feedback)**
-* Atomic `library.json` saves with a `.bak` backup — a failed write no longer wipes the library.
+* Atomic `library.json` saves with a `.bak` backup - a failed write no longer wipes the library.
 * Safe path handling: no escaping the selected folder, drive availability checks.
 * Cover limits: file size, resolution, pixel count and an allowlist of image hosts.
-* Exact game-process matching — the tracker no longer counts time for a similarly named process.
+* Exact game-process matching - the tracker no longer counts time for a similarly named process.
 * Proper scan cancellation and protection against overlapping scans.
 * Stable source ids (`Folder` / `Manual`) and migration of older genre values.
 * Manual games are kept when their folder is temporarily unavailable.
@@ -304,7 +323,7 @@ Compat/                             — polyfills for modern C# on net472
 * Second-instance protection: launching the app again brings up the existing window.
 * "Path unavailable" badge on the card and a "Choose folder again" menu action.
 * Hidden games can be restored individually from Settings, not only all at once.
-* Asynchronous manual game addition — the UI no longer freezes on large folders.
+* Asynchronous manual game addition - the UI no longer freezes on large folders.
 * Cover picker: custom image upload and a 2:3 crop editor with drag/zoom; the old Steam web search was removed.
 * SteamGridDB cover search: API key field in Settings, up to 36 community covers and results strictly for the matched game.
 * Updated interface strings, found/shown game counters.
@@ -337,7 +356,7 @@ Compat/                             — polyfills for modern C# on net472
 ## ⚠️ Known limitations
 
 * **Genres.** Resolved through the Steam Store API; unknown games fall into the "Other" group.
-* **Custom folders.** Detection is based on `.exe` files, so utility apps may occasionally appear in the library — hide or delete them from the context menu.
+* **Custom folders.** Detection is based on `.exe` files, so utility apps may occasionally appear in the library - hide or delete them from the context menu.
 * **Mica.** The effect is available on Windows 11 (build 22000+) only. Windows 10 uses a regular theme background.
 * **Anti-cheat and third-party launchers.** If a game is started through an external launcher (Ubisoft Connect, Rockstar Launcher, etc.), the tracker may not see the process and may not count playtime.
 
@@ -345,7 +364,7 @@ Compat/                             — polyfills for modern C# on net472
 
 ## 🐛 Feedback
 
-Found a bug or have an idea? Open an **[Issue](https://github.com/bagabeer/BagaGame-Launcher/issues)** with steps to reproduce — it really helps.
+Found a bug or have an idea? Open an **[Issue](https://github.com/bagabeer/BagaGame-Launcher/issues)** with steps to reproduce - it really helps.
 
 ---
 
