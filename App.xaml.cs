@@ -1,5 +1,6 @@
 using System.IO;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Threading;
 using BagaGame.Services;
@@ -17,14 +18,29 @@ public partial class App : Application
     private bool _ownsMutex;
     private EventWaitHandle? _activateSignal;
     private RegisteredWaitHandle? _activateWait;
+    private MemoryTrimmer? _memoryTrimmer;
+    private LibraryStore? _store;
 
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
 
-        // Any unhandled UI exception is written next to the library, so a user
-        // report can point at the exact stack instead of "it just closed".
-        DispatcherUnhandledException += (_, args) => LogCrash(args.Exception);
+        // Log the crash and keep the launcher alive: one failed action (a network
+        // hiccup, a corrupt image) must not close the whole window. Without
+        // Handled = true an unhandled UI exception terminates the app.
+        DispatcherUnhandledException += (_, args) =>
+        {
+            LogCrash(args.Exception);
+            args.Handled = true;
+        };
+
+        // Exceptions from fire-and-forget async work surface here instead of the
+        // dispatcher; observe them so they neither crash nor spam the finalizer.
+        TaskScheduler.UnobservedTaskException += (_, args) =>
+        {
+            LogCrash(args.Exception);
+            args.SetObserved();
+        };
 
         // .NET Framework otherwise negotiates the system default, which may
         // still include obsolete TLS versions on old Windows builds.
@@ -43,9 +59,13 @@ public partial class App : Application
 
         ListenForActivation();
 
+        // A light watchdog that returns unused memory to the OS instead of a hard
+        // process limit (which would only thrash and crash with OutOfMemory).
+        _memoryTrimmer = new MemoryTrimmer();
+
         // One store instance is shared with the window so settings never race
         // each other when the theme or the language is switched.
-        var store = new LibraryStore();
+        var store = _store = new LibraryStore();
 
         // The language is applied before the window is created, so the first
         // frame already uses the saved language instead of flashing Russian.
@@ -205,6 +225,14 @@ public partial class App : Application
 
         _singleInstanceMutex?.Dispose();
         _singleInstanceMutex = null;
+
+        _memoryTrimmer?.Dispose();
+        _memoryTrimmer = null;
+
+        // The store debounces its writes; flush the last pending change before
+        // the process is torn down.
+        _store?.Flush();
+        _store = null;
 
         base.OnExit(e);
 

@@ -3,6 +3,8 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Windows;
+using System.Windows.Threading;
 using BagaGame.Models;
 
 namespace BagaGame.Services;
@@ -17,8 +19,13 @@ public sealed class LibraryStore
     private static readonly IReadOnlyDictionary<string, long> EmptyUnlockTimes =
         new Dictionary<string, long>();
 
+    private static readonly JsonSerializerOptions SaveJson = new() { WriteIndented = false };
+
     private readonly string _filePath;
     private readonly LibraryData _data;
+    private readonly object _saveGate = new();
+    private DispatcherTimer? _saveTimer;
+    private bool _dirty;
 
     public LibraryStore()
         : this(AppPaths.DataDirectory)
@@ -1295,7 +1302,66 @@ public sealed class LibraryStore
         }
     }
 
+    /// <summary>
+    /// Marks the store dirty and writes it once the user stops changing things.
+    /// Several settings changes arrive in a burst (theme, layout, several
+    /// toggles); writing on every setter hammered the disk with the full JSON.
+    /// </summary>
     private void Save()
+    {
+        lock (_saveGate)
+        {
+            _dirty = true;
+        }
+
+        var dispatcher = Application.Current?.Dispatcher;
+        if (dispatcher == null)
+        {
+            // No WPF dispatcher (tools/tests): persist immediately.
+            Flush();
+            return;
+        }
+
+        if (_saveTimer == null)
+        {
+            _saveTimer = new DispatcherTimer(DispatcherPriority.Background, dispatcher)
+            {
+                Interval = TimeSpan.FromSeconds(1.5),
+            };
+            _saveTimer.Tick += (_, _) => Flush();
+        }
+
+        _saveTimer.Stop();
+        _saveTimer.Start();
+    }
+
+    /// <summary>Writes any pending change now (called before the app exits).</summary>
+    public void Flush()
+    {
+        _saveTimer?.Stop();
+
+        lock (_saveGate)
+        {
+            if (!_dirty)
+            {
+                return;
+            }
+
+            _dirty = false;
+        }
+
+        if (!WriteNow())
+        {
+            // Keep it dirty so the next Save/Flush retries instead of dropping
+            // the change after a transient IO error.
+            lock (_saveGate)
+            {
+                _dirty = true;
+            }
+        }
+    }
+
+    private bool WriteNow()
     {
         // A unique name per save: two windows (or a crash during a save) can
         // never write into the same temporary file.
@@ -1303,10 +1369,7 @@ public sealed class LibraryStore
 
         try
         {
-            var json = JsonSerializer.Serialize(
-                _data,
-                new JsonSerializerOptions { WriteIndented = true });
-
+            var json = JsonSerializer.Serialize(_data, SaveJson);
             File.WriteAllText(tempPath, json);
 
             if (File.Exists(_filePath))
@@ -1318,6 +1381,8 @@ public sealed class LibraryStore
             {
                 File.Move(tempPath, _filePath);
             }
+
+            return true;
         }
         catch (Exception ex) when (ex is IOException
                                        or UnauthorizedAccessException
@@ -1326,6 +1391,7 @@ public sealed class LibraryStore
             // Keep the current session alive, but leave a trace instead of
             // silently pretending that the settings were persisted.
             Trace.TraceError($"BagaGame: could not save settings to '{_filePath}': {ex}");
+            return false;
         }
         finally
         {

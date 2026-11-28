@@ -40,6 +40,8 @@ public sealed record RepackInfo(
 /// </summary>
 public static class RepackSupportService
 {
+    private static readonly JsonSerializerOptions IndentedJson = new() { WriteIndented = true };
+
     private const int MaxParentLevels = 8;
     private const int MaxAppId = 9_999_999;
 
@@ -326,7 +328,7 @@ public static class RepackSupportService
 
             var json = JsonSerializer.Serialize(
                 entries,
-                new JsonSerializerOptions { WriteIndented = true });
+                IndentedJson);
 
             File.WriteAllText(schemaPath, json, new UTF8Encoding(false));
             EnsureFile(Path.Combine(settings, "steam_appid.txt"), appId + Environment.NewLine);

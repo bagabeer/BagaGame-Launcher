@@ -31,6 +31,8 @@ public sealed record EpicEmulator(
 /// </summary>
 public static class PlatformAchievementService
 {
+    private static readonly JsonSerializerOptions IndentedJson = new() { WriteIndented = true };
+
     private const int MaxParentLevels = 8;
 
     private static readonly HttpClient Icons = new() { Timeout = TimeSpan.FromSeconds(15) };
@@ -263,10 +265,10 @@ public static class PlatformAchievementService
 
             var schemaJson = JsonSerializer.Serialize(
                 schema,
-                new JsonSerializerOptions { WriteIndented = true });
+                IndentedJson);
             var stateJson = JsonSerializer.Serialize(
                 state,
-                new JsonSerializerOptions { WriteIndented = true });
+                IndentedJson);
 
             File.WriteAllText(schemaPath, schemaJson, new UTF8Encoding(false));
             File.WriteAllText(statePath, stateJson, new UTF8Encoding(false));

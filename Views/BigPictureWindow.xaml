@@ -1010,13 +1010,20 @@
                                                 <ScaleTransform x:Name="CardScale" ScaleX="1" ScaleY="1" />
                                             </StackPanel.RenderTransform>
 
-                                            <Border x:Name="Frame"
-                                                    Height="270"
-                                                    Background="{DynamicResource BpCardBrush}"
-                                                    BorderBrush="{DynamicResource BpCardStrokeBrush}"
-                                                    BorderThickness="2"
-                                                    CornerRadius="12">
-                                                <Grid>
+                                            <Grid>
+                                                <!-- Glow on its own element behind the artwork:
+                                                     a DropShadowEffect on the frame rasterised
+                                                     the cover, so the selected card went blurry. -->
+                                                <Border x:Name="Glow"
+                                                        Background="{DynamicResource BpCardBrush}"
+                                                        CornerRadius="12" />
+                                                <Border x:Name="Frame"
+                                                        Height="270"
+                                                        Background="{DynamicResource BpCardBrush}"
+                                                        BorderBrush="{DynamicResource BpCardStrokeBrush}"
+                                                        BorderThickness="2"
+                                                        CornerRadius="12">
+                                                    <Grid>
                                                     <TextBlock HorizontalAlignment="Center"
                                                                VerticalAlignment="Center"
                                                                FontSize="34"
@@ -1037,8 +1044,9 @@
                                                                         Stretch="UniformToFill" />
                                                         </Rectangle.Fill>
                                                     </Rectangle>
-                                                </Grid>
-                                            </Border>
+                                                    </Grid>
+                                                </Border>
+                                            </Grid>
 
                                             <TextBlock x:Name="Caption"
                                                        Margin="2,11,0,0"
@@ -1055,7 +1063,7 @@
                                                 <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource BpAccentBrush}" />
                                                 <Setter TargetName="Caption" Property="Foreground" Value="{DynamicResource BpTextBrush}" />
                                                 <Setter TargetName="Caption" Property="FontWeight" Value="SemiBold" />
-                                                <Setter TargetName="Frame" Property="Effect">
+                                                <Setter TargetName="Glow" Property="Effect">
                                                     <Setter.Value>
                                                         <DropShadowEffect BlurRadius="22"
                                                                           Direction="0"
@@ -1158,17 +1166,22 @@
                                 <Setter.Value>
                                     <ControlTemplate TargetType="ListBoxItem">
                                         <StackPanel Margin="5,4,5,8">
-                                            <Border x:Name="Frame"
-                                                    Height="170"
-                                                    Background="{DynamicResource BpCardBrush}"
-                                                    BorderBrush="{DynamicResource BpCardStrokeBrush}"
-                                                    BorderThickness="2"
-                                                    CornerRadius="10"
-                                                    RenderTransformOrigin="0.5,0.5">
-                                                <Border.RenderTransform>
+                                            <Grid>
+                                                <Grid.RenderTransform>
                                                     <TranslateTransform x:Name="GridCardLift" Y="0" />
-                                                </Border.RenderTransform>
-                                                <Grid>
+                                                </Grid.RenderTransform>
+                                                <!-- Glow behind the artwork: the DropShadowEffect
+                                                     on the frame was what blurred the raised card. -->
+                                                <Border x:Name="Glow"
+                                                        Background="{DynamicResource BpCardBrush}"
+                                                        CornerRadius="10" />
+                                                <Border x:Name="Frame"
+                                                        Height="170"
+                                                        Background="{DynamicResource BpCardBrush}"
+                                                        BorderBrush="{DynamicResource BpCardStrokeBrush}"
+                                                        BorderThickness="2"
+                                                        CornerRadius="10">
+                                                    <Grid>
                                                     <TextBlock HorizontalAlignment="Center"
                                                                VerticalAlignment="Center"
                                                                FontSize="24"
@@ -1186,8 +1199,9 @@
                                                                         Stretch="UniformToFill" />
                                                         </Rectangle.Fill>
                                                     </Rectangle>
-                                                </Grid>
-                                            </Border>
+                                                    </Grid>
+                                                </Border>
+                                            </Grid>
 
                                             <TextBlock x:Name="Caption"
                                                        Margin="1,6,1,0"
@@ -1204,7 +1218,7 @@
                                                 <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource BpAccentBrush}" />
                                                 <Setter TargetName="Caption" Property="Foreground" Value="{DynamicResource BpTextBrush}" />
                                                 <Setter TargetName="Caption" Property="FontWeight" Value="SemiBold" />
-                                                <Setter TargetName="Frame" Property="Effect">
+                                                <Setter TargetName="Glow" Property="Effect">
                                                     <Setter.Value>
                                                         <DropShadowEffect BlurRadius="16"
                                                                           Direction="0"
